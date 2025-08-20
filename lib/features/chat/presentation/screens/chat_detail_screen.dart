@@ -120,67 +120,70 @@ class _ChatDetailScreenState extends State<ChatDetailScreen> {
   }
 }
 
-class MessageBubble extends StatefulWidget {
+class MessageBubble extends StatelessWidget {
   final MessageModel message;
   final ThemeData theme;
 
   const MessageBubble({super.key, required this.message, required this.theme});
 
   @override
-  State<MessageBubble> createState() => _MessageBubbleState();
-}
-
-class _MessageBubbleState extends State<MessageBubble>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _controller;
-  late final Animation<Offset> _slideAnimation;
-
-  @override
-  void initState() {
-    super.initState();
-    _controller = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 250),
-    );
-    _slideAnimation = Tween<Offset>(
-      begin: const Offset(1, 0),
-      end: Offset.zero,
-    ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeOut));
-
-    _controller.forward();
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) {
-    return SlideTransition(
-      position: _slideAnimation,
-      child: Align(
-        alignment: widget.message.type == "me"
-            ? Alignment.centerRight
-            : Alignment.centerLeft,
-        child: Container(
-          margin: const EdgeInsets.symmetric(vertical: 4),
-          padding: const EdgeInsets.all(10),
-          decoration: BoxDecoration(
-            color: widget.message.type == "me"
-                ? widget.theme.colorScheme.secondary
-                : widget.theme.colorScheme.surface,
-            borderRadius: BorderRadius.circular(12),
+    final isMe = message.type == "me";
+
+    return Align(
+      alignment: isMe ? Alignment.centerRight : Alignment.centerLeft,
+      child: Container(
+        margin: const EdgeInsets.all(6.0),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+        constraints: BoxConstraints(
+          maxWidth: MediaQuery.of(context).size.width * 0.7,
+        ),
+        decoration: BoxDecoration(
+          color: isMe
+              ? const Color.fromARGB(255, 187, 212, 175)
+              : Colors.black.withOpacity(0.1),
+          borderRadius: BorderRadius.only(
+            topLeft: const Radius.circular(12),
+            topRight: const Radius.circular(12),
+            bottomLeft: Radius.circular(isMe ? 12 : 0),
+            bottomRight: Radius.circular(isMe ? 0 : 12),
           ),
-          child: Text(
-            widget.message.message,
-            style: TextStyle(
-              color: widget.message.type == "me"
-                  ? Colors.white
-                  : widget.theme.colorScheme.onSurface,
+        ),
+        child: Stack(
+          children: [
+            Padding(
+              padding: const EdgeInsets.only(right: 40),
+              child: Text(
+                message.message,
+                style: TextStyle(
+                    fontSize: 16,
+                    color: isMe
+                        ? Colors.black
+                        : theme.colorScheme.onSurface.withOpacity(0.8)),
+              ),
             ),
-          ),
+            Positioned(
+              bottom: 0,
+              right: 0,
+              child: Row(
+                children: [
+                  Text(
+                    message.time,
+                    style: const TextStyle(
+                      fontSize: 12,
+                      color: Colors.grey,
+                    ),
+                  ),
+                  if (isMe)
+                    const Icon(
+                      Icons.check,
+                      size: 13,
+                      color: Color(0xff34B7F1),
+                    ),
+                ],
+              ),
+            ),
+          ],
         ),
       ),
     );
